@@ -15,7 +15,7 @@ DSE 207R final project. Mine r/Mattress, where post titles and bodies are the qu
 - [ ] `02_clean_eda`: 2020–2025 filter, cleaning, thread structure, EDA
   - [x] Section 1: load, filter to 2020–2025 (thread rule), column overview and selection
   - [x] Section 2: clean (is_mod, clean_text, urls)
-  - [ ] Section 3: thread structure
+  - [x] Section 3: thread structure (is_top_level, parent_comment_id, is_submitter, hours_after_post)
   - [ ] Section 4: EDA
   - [ ] Section 5: save
 - [ ] `03_mentions_specs`: brand/model aliases, mention extraction, sleeper profile, spec table
