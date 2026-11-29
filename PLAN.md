@@ -1,0 +1,104 @@
+# r/Mattress Recommendation Mining — Project Plan
+
+DSE 207R final project. Mine r/Mattress, where post titles and bodies are the questions and comments are the answers, to find which mattresses the community recommends or warns against. Break the results down by year, and by type, price and firmness using a hand-built spec table.
+
+> Living document: update the checklist and decisions as the project moves.
+> The course due date needs confirming: the template says "Winter 2025 / due 15 Mar 2026", but the filename says Fall 2026.
+
+## Progress
+
+- [x] Plan and research questions agreed
+- [x] `01_collect` Sections 1–2: Arctic Shift downloader (resumable, unfiltered)
+- [x] `01_collect` full download (finished 2026-11-29: 197 months, 73,276 posts, 587,293 comments)
+- [ ] `01_collect` Section 3: raw → parquet, with `author_status` / `text_status` columns, plus a manifest
+- [ ] `01_collect` Section 4: completeness checks (empty months after 2014, comments pointing at missing posts)
+- [ ] `02_clean_eda`: 2020–2025 filter, cleaning, thread structure, EDA
+- [ ] `03_mentions_specs`: brand/model aliases, mention extraction, sleeper profile, spec table
+- [ ] `04_stance`: hand-label sample → bag-of-words classifier
+- [ ] `05_q1_rankings`
+- [ ] `06_q2_profile_model`
+- [ ] `07_q3_astroturf`
+- [ ] Assemble `Final_Project_Fall2026.ipynb`, push processed data to GitHub
+- [ ] Video (5–10 min)
+
+## Decisions so far
+
+| Topic | Decision |
+|---|---|
+| Data source | **Arctic Shift API** only. Academic Torrents is the fallback, used only if Arctic Shift fails; the two are never merged. |
+| Collection | Download **everything, unfiltered**: full history (June 2010 →), every field, deleted and removed rows included. Filter locally later. |
+| Analysis window | **2020–2025** (6 full years). Applied in `02_clean_eda`. Note: 2020 = COVID buying shift. |
+| Deleted/removed content | **Record, never drop.** `author_status` (active/deleted) and `text_status` (ok / deleted_by_author / removed_by_moderator / removed_by_reddit / removed_other). |
+| Geolocation | Bonus only. At most a light keyword pass. |
+| ML methods | Bag-of-words (CountVectorizer/TF-IDF) plus LogisticRegression / RandomForest. No MLPClassifier: there isn't enough labeled data for it to help. |
+| Notebooks | One per stage. Each must run end-to-end with **Run All**, with no test-only cells. Shared code lives in `notebooks/mattress_utils.py`. |
+
+## Research questions
+
+1. **Q1: Most recommended vs. most warned against.** Rankings and trends by year, and by type, price and firmness.
+2. **Q2: "People like me."** From the asker's profile (sleep position, weight, pain, hot sleeper, budget), predict the type and firmness the community recommends. Supervised scikit-learn model.
+3. **Q3: Astroturfing.** How much of the recommendation signal comes from accounts that behave promotionally, and does the Q1 ranking change when they're removed? Unsupervised suspicion score.
+
+Optional extras: complaint/regret topics (sagging, sleeping hot, off-gassing), whether upvotes track sentiment, online-only vs. retail brands.
+
+### Q1 general approach
+1. **Find mentions:** brand/model names in posts and comments, matched against an alias list. A reply to "Is X good?" counts as being about X.
+2. **Label each mention:** recommend / warn / neutral. Hand-label a few hundred, then let a bag-of-words classifier label the rest. Asking about a brand is neutral, not an endorsement.
+3. **Count one vote per person per brand per thread.**
+4. **Rank:** by share of recommend votes and by share of warn votes, with a minimum number of votes to qualify. Also show raw volume.
+5. **Break down** by year, then by type, price and firmness via the spec table.
+
+### Q3 general approach
+- **Per-account signals:**
+  - one-brand focus
+  - praising one brand while criticizing its competitors
+  - new accounts
+  - copy-pasted comments
+  - coupon or referral links, "I work for…", brand flair
+  - posting bursts
+  - removal by mods or Reddit
+- **Account age:** most posts include `author_created_utc`, so only a smaller set of accounts needs Reddit API lookups.
+- **Validation:** self-disclosed brand reps serve as a partial answer key.
+- **Robustness:** re-rank Q1 without the high-suspicion accounts.
+- **Privacy:** report aggregates only, with hashed usernames, and never name individual accounts.
+
+## Data
+
+| Dataset | Source | Scope |
+|---|---|---|
+| Posts (all fields) | Arctic Shift | Full history, unfiltered |
+| Comments (all fields) | Arctic Shift | Full history, unfiltered |
+| Account info (age, karma, other subreddits) | Reddit API | Only candidate accounts for Q3 |
+| Brand/model aliases | hand-built (`ref/`) | Grows as brands are discovered |
+| Mattress specs (type, firmness, price, …) | hand-built (`ref/`) | Top ~40–80 models |
+| Hand-labeled mentions | hand-built | ~500–800 |
+
+Raw data stays local in `data/raw/`, which is git-ignored. Only processed or derived tables go to GitHub, with usernames hashed.
+
+**What the data looks like so far:**
+- The subreddit was nearly empty before October 2014, then grew steadily. It reached ~700 posts a month by 2023.
+- In March 2023, 14% of posts had a deleted author.
+- In March 2023, 39 of 691 posts were removed by moderators or by Reddit.
+
+## Notebooks
+
+```
+notebooks/
+  mattress_utils.py         shared paths/helpers
+  01_collect.ipynb          download → raw monthly .jsonl → parquet + checks
+  02_clean_eda.ipynb        2020–2025 filter, statuses, threads, EDA
+  03_mentions_specs.ipynb   aliases, mentions, sleeper profile, spec join
+  04_stance.ipynb           hand labels → bag-of-words classifier (vs. VADER baseline)
+  05_q1_rankings.ipynb
+  06_q2_profile_model.ipynb
+  07_q3_astroturf.ipynb
+Final_Project_Fall2026.ipynb   assembled at the end for submission
+```
+
+Each notebook reads the previous stage's output from `data/processed/`. The heavy steps, the download and the API lookups, stay out of the final notebook and are linked from the reproduction instructions.
+
+## Limitations to report
+- **Deleted/removed counts are a lower bound.** They reflect status at the time the archive captured each item.
+- **Scores were captured early.** Upvote scores and comment counts were recorded soon after posting, so they aren't final.
+- **The data reflects Reddit users,** who are mostly from the US and skew toward people with problems.
+- **Q3 has no ground truth.** False positives are expected: enthusiastic real owners can look like promoters.
