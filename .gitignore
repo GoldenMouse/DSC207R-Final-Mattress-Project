@@ -1,0 +1,11 @@
+# Raw Reddit downloads: large, and raw user text shouldn't be redistributed
+data/raw/
+
+# Python / Jupyter clutter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Local environment and secrets (e.g. Reddit API credentials later)
+.env
+.venv/
