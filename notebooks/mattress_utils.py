@@ -14,7 +14,8 @@ PROJECT_DIR = Path(__file__).resolve().parent.parent
 
 DATA_DIR = PROJECT_DIR / "data"
 RAW_DIR = DATA_DIR / "raw"              # untouched downloads (not pushed to GitHub)
-PROCESSED_DIR = DATA_DIR / "processed"  # cleaned/derived tables (pushed to GitHub)
+CLEAN_DIR = DATA_DIR / "clean"          # clean full-text tables from 02 (not pushed to GitHub)
+PROCESSED_DIR = DATA_DIR / "processed"  # derived tables, usernames hashed (pushed to GitHub)
 REF_DIR = PROJECT_DIR / "ref"           # hand-built lookups: brand aliases, mattress specs
 
 

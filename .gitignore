@@ -1,5 +1,7 @@
 # Raw Reddit downloads: large, and raw user text shouldn't be redistributed
 data/raw/
+# Clean tables from 02: full Reddit text and real usernames, and comments are over GitHub's 100 MB limit
+data/clean/
 
 # Python / Jupyter clutter
 __pycache__/

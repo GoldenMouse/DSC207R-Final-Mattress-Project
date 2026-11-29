@@ -12,12 +12,12 @@ DSE 207R final project. Mine r/Mattress, where post titles and bodies are the qu
 - [x] `01_collect` full download (finished 2026-11-29: 197 months, 73,276 posts, 587,293 comments)
 - [x] `01_collect` Section 3: raw → parquet (`data/raw/posts_raw.parquet`, `comments_raw.parquet`) with status columns, plus `data/raw_manifest.csv`
 - [x] `01_collect` Section 4: completeness checks (all 12 passed)
-- [ ] `02_clean_eda`: 2020–2025 filter, cleaning, thread structure, EDA
+- [x] `02_clean_eda`: 2020–2025 filter, cleaning, thread structure, EDA
   - [x] Section 1: load, filter to 2020–2025 (thread rule), column overview and selection
   - [x] Section 2: clean (is_mod, clean_text, urls)
   - [x] Section 3: thread structure (is_top_level, parent_comment_id, is_submitter, hours_after_post)
   - [x] Section 4: EDA
-  - [ ] Section 5: save
+  - [x] Section 5: save (`data/clean/posts.parquet`, `comments.parquet`)
 - [ ] `03_mentions_specs`: brand/model aliases, mention extraction, sleeper profile, spec table
 - [ ] `04_stance`: hand-label sample → bag-of-words classifier
 - [ ] `05_q1_rankings`
@@ -78,7 +78,7 @@ Optional extras: complaint/regret topics (sagging, sleeping hot, off-gassing), w
 | Mattress specs (type, firmness, price, …) | hand-built (`ref/`) | Top ~40–80 models |
 | Hand-labeled mentions | hand-built | ~500–800 |
 
-Raw data stays local in `data/raw/`, which is git-ignored. Only processed or derived tables go to GitHub, with usernames hashed.
+Raw data stays local in `data/raw/`, and the clean full-text tables from 02 stay local in `data/clean/` (both git-ignored; the clean comments file is 172 MB, over GitHub's 100 MB limit). Only derived tables in `data/processed/` go to GitHub, with usernames hashed.
 
 **What the data looks like so far:**
 - The subreddit was nearly empty before October 2014, then grew steadily. It reached ~700 posts a month by 2023.
@@ -100,10 +100,10 @@ notebooks/
 Final_Project_Fall2026.ipynb   assembled at the end for submission
 ```
 
-Each notebook reads the previous stage's output from `data/processed/`. The heavy steps, the download and the API lookups, stay out of the final notebook and are linked from the reproduction instructions.
+`03` reads the clean tables from `data/clean/`; later notebooks read the previous stage's output from `data/processed/`. The heavy steps, the download and the API lookups, stay out of the final notebook and are linked from the reproduction instructions.
 
 ## Limitations to report
-- **Deleted/removed counts are a lower bound.** They reflect status at the time the archive captured each item.
+- **Deleted/removed counts are a lower bound.** They reflect status at the time the archive captured each item, and the archive saved 2020–2021 posts months later than 2023–2025 posts, so rates aren't comparable across years.
 - **Scores were captured early.** Upvote scores and comment counts were recorded soon after posting, so they aren't final.
 - **The data reflects Reddit users,** who are mostly from the US and skew toward people with problems.
 - **Q3 has no ground truth.** False positives are expected: enthusiastic real owners can look like promoters.
