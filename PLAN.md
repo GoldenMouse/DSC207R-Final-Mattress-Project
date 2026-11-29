@@ -11,7 +11,7 @@ DSE 207R final project. Mine r/Mattress, where post titles and bodies are the qu
 - [x] `01_collect` Sections 1–2: Arctic Shift downloader (resumable, unfiltered)
 - [x] `01_collect` full download (finished 2026-11-29: 197 months, 73,276 posts, 587,293 comments)
 - [x] `01_collect` Section 3: raw → parquet (`data/raw/posts_raw.parquet`, `comments_raw.parquet`) with status columns, plus `data/raw_manifest.csv`
-- [ ] `01_collect` Section 4: completeness checks (empty months after 2014, comments pointing at missing posts)
+- [x] `01_collect` Section 4: completeness checks (all 12 passed)
 - [ ] `02_clean_eda`: 2020–2025 filter, cleaning, thread structure, EDA
 - [ ] `03_mentions_specs`: brand/model aliases, mention extraction, sleeper profile, spec table
 - [ ] `04_stance`: hand-label sample → bag-of-words classifier
@@ -25,7 +25,7 @@ DSE 207R final project. Mine r/Mattress, where post titles and bodies are the qu
 
 | Topic | Decision |
 |---|---|
-| Data source | **Arctic Shift API** only. Academic Torrents is the fallback, used only if Arctic Shift fails; the two are never merged. |
+| Data source | **Arctic Shift API.** The completeness checks in `01_collect` passed, so it is the only source. |
 | Collection | Download **everything, unfiltered**: full history (June 2010 →), every field, deleted and removed rows included. Filter locally later. |
 | Analysis window | **2020–2025** (6 full years). Applied in `02_clean_eda`. Note: 2020 = COVID buying shift. |
 | Deleted/removed content | **Record, never drop.** `author_status` (active / deleted = account deleted / hidden = name hidden because the item was deleted or removed), `text_status` (ok / deleted_by_author / removed_by_moderator / removed_by_reddit / removed_other), `text_is_placeholder`. Only ~4–8% of rows lack an author name, since the archive captures items soon after posting. |
