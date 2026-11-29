@@ -10,7 +10,7 @@ DSE 207R final project. Mine r/Mattress, where post titles and bodies are the qu
 - [x] Plan and research questions agreed
 - [x] `01_collect` Sections 1–2: Arctic Shift downloader (resumable, unfiltered)
 - [x] `01_collect` full download (finished 2026-11-29: 197 months, 73,276 posts, 587,293 comments)
-- [ ] `01_collect` Section 3: raw → parquet, with `author_status` / `text_status` columns, plus a manifest
+- [x] `01_collect` Section 3: raw → parquet (`data/raw/posts_raw.parquet`, `comments_raw.parquet`) with status columns, plus `data/raw_manifest.csv`
 - [ ] `01_collect` Section 4: completeness checks (empty months after 2014, comments pointing at missing posts)
 - [ ] `02_clean_eda`: 2020–2025 filter, cleaning, thread structure, EDA
 - [ ] `03_mentions_specs`: brand/model aliases, mention extraction, sleeper profile, spec table
@@ -28,7 +28,7 @@ DSE 207R final project. Mine r/Mattress, where post titles and bodies are the qu
 | Data source | **Arctic Shift API** only. Academic Torrents is the fallback, used only if Arctic Shift fails; the two are never merged. |
 | Collection | Download **everything, unfiltered**: full history (June 2010 →), every field, deleted and removed rows included. Filter locally later. |
 | Analysis window | **2020–2025** (6 full years). Applied in `02_clean_eda`. Note: 2020 = COVID buying shift. |
-| Deleted/removed content | **Record, never drop.** `author_status` (active/deleted) and `text_status` (ok / deleted_by_author / removed_by_moderator / removed_by_reddit / removed_other). |
+| Deleted/removed content | **Record, never drop.** `author_status` (active / deleted = account deleted / hidden = name hidden because the item was deleted or removed), `text_status` (ok / deleted_by_author / removed_by_moderator / removed_by_reddit / removed_other), `text_is_placeholder`. Only ~4–8% of rows lack an author name, since the archive captures items soon after posting. |
 | Geolocation | Bonus only. At most a light keyword pass. |
 | ML methods | Bag-of-words (CountVectorizer/TF-IDF) plus LogisticRegression / RandomForest. No MLPClassifier: there isn't enough labeled data for it to help. |
 | Notebooks | One per stage. Each must run end-to-end with **Run All**, with no test-only cells. Shared code lives in `notebooks/mattress_utils.py`. |
