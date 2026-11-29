@@ -14,7 +14,7 @@ DSE 207R final project. Mine r/Mattress, where post titles and bodies are the qu
 - [x] `01_collect` Section 4: completeness checks (all 12 passed)
 - [ ] `02_clean_eda`: 2020–2025 filter, cleaning, thread structure, EDA
   - [x] Section 1: load, filter to 2020–2025 (thread rule), column overview and selection
-  - [ ] Section 2: clean
+  - [x] Section 2: clean (is_mod, clean_text, urls)
   - [ ] Section 3: thread structure
   - [ ] Section 4: EDA
   - [ ] Section 5: save
