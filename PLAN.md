@@ -28,7 +28,7 @@ DSE 207R final project. Mine r/Mattress, where post titles and bodies are the qu
   - [x] Sections 1–3: single-brand texts, one vote per person, 17 word groups (lift heatmap, 44 brands), chi2 distinctive words
   - [x] Section 4: good-vs-bad sentiment per brand (own word lists, negation marking, diverging bars)
   - [x] Section 5: findings
-- [ ] `05_q2_profile_model`
+- [x] `05_q2_profile_model`: logistic regression firmer/softer (macro-F1 0.52 vs 0.41 baseline) + weights chart
 - [ ] `06_q3_astroturf`
 - [ ] Assemble `Final_Project_Fall2026.ipynb`, push processed data to GitHub
 - [ ] Video (5–10 min)
@@ -42,15 +42,17 @@ DSE 207R final project. Mine r/Mattress, where post titles and bodies are the qu
 | Analysis window | **2020–2025** (6 full years). Applied in `02_clean_eda`. Note: 2020 = COVID buying shift. |
 | Deleted/removed content | **Record, never drop.** `author_status` (active / deleted = account deleted / hidden = name hidden because the item was deleted or removed), `text_status` (ok / deleted_by_author / removed_by_moderator / removed_by_reddit / removed_other), `text_is_placeholder`. Only ~4–8% of rows lack an author name, since the archive captures items soon after posting. |
 | Geolocation | Bonus only. At most a light keyword pass. |
-| ML methods | Q1: bag of words (CountVectorizer); sentiment from our own good/bad word lists, not VADER. Q2: LogisticRegression / RandomForest vs. a majority-class baseline. Q3: unsupervised suspicion score. No MLPClassifier. |
+| ML methods | Q1: bag of words (CountVectorizer); sentiment from our own good/bad word lists, not VADER. Q2: LogisticRegression vs. a majority-class baseline. Q3: unsupervised suspicion score. No MLPClassifier. |
 | Scope cuts (2026-11-30) | **No spec table** (firmness/type/price per model needs ~40 site visits; brands span many types and prices). **No stance labeling** (would need 500–800 hand labels). **No year-by-year trend in Q1** (brands launch and disappear during 2020–2025; per-year counts get thin; archive timing differs by year). |
 | Notebooks | One per stage. Each must run end-to-end with **Run All**, with no test-only cells. Shared code lives in `notebooks/mattress_utils.py`. |
 
 ## Research questions
 
-1. **Q1: Brand associations.** What characteristics does r/Mattress associate with each brand? Bag of words, 2020–2025 pooled.
-2. **Q2: "People like me."** From what askers say about their weight, sleep position, pain, sleeping hot and budget, predict which mattress type, and whether firmer or softer, the replies point them to. Supervised scikit-learn model.
-3. **Q3: Astroturfing.** How much of each brand's discussion comes from promotional-looking accounts, and do the Q1 associations change when those accounts are removed? Unsupervised suspicion score.
+**One deliverable per question** (decided 2026-11-30): one method and one headline chart each. Extra analyses stay in the notebooks as supporting work only.
+
+1. **Q1: Brand associations.** What characteristics does r/Mattress associate with each brand? Bag of words, 2020–2025 pooled. **Headline: the good-vs-bad sentiment chart** (04 Section 4). Supporting: word-group heatmap, distinctive words.
+2. **Q2: "People like me."** From what askers say about their weight, sleep position, pain, sleeping hot and budget, can we predict whether replies push them **firmer or softer**? **Deliverable: one logistic regression** (vs. an always-"firmer" baseline, macro-F1) **and one chart of what pushes advice softer or firmer.**
+3. **Q3: Astroturfing.** How much of each brand's discussion comes from promotional-looking accounts? **Deliverable: one suspicion score per account and one chart** of each brand's share of talk from suspicious accounts. Whether Q1 changes without them is one sentence, not a second analysis.
 
 Optional extras: complaint/regret topics (sagging, sleeping hot, off-gassing), whether upvotes track sentiment, online-only vs. retail brands.
 
@@ -63,8 +65,9 @@ Optional extras: complaint/regret topics (sagging, sleeping hot, off-gassing), w
 
 ### Q2 general approach
 - **Features** (asker's post, word patterns): weight (21.6% of posts), sleep position (21.8%), budget (22.2%), pain (12.6%), sleeps hot (5.1%). Only these profile features, not the whole post text, so replies echoing the post don't leak in.
-- **Targets** (other people's replies within 90 days): the type mentioned most (clear winner: ≥2 mentions and ≥2× the runner-up), and firmer vs. softer the same way.
-- **Size check:** 7,277 threads have a type target and ≥1 feature; 3,151 have a firmness target and ≥1 feature. Latex is 54% of type targets, so the baseline to beat is 54%.
+- **Target** (other people's replies within 90 days): firmer vs. softer, clear winner only (≥2 mentions and ≥2× the other). The type target (latex / hybrid / foam) was dropped: a quick test showed almost no signal (macro-F1 0.35 vs. 0.24 baseline).
+- **Size:** 3,083 posts with a firmness target and ≥1 feature; 70.6% firmer, so the baseline is "always firmer". Judge by macro-F1.
+- **Quick test:** weight is the strongest feature (heavier → firmer: 20% softer at 230 lb+ vs. 40% under 150 lb); stomach sleepers firmer (21%), side sleepers softer (35%).
 
 ### Q3 general approach
 - **Per-account signals:**
@@ -110,7 +113,7 @@ notebooks/
   02_clean_eda.ipynb        2020–2025 filter, statuses, threads, EDA
   03_mentions_specs.ipynb   brand discovery + review, brand mentions, asker profile
   04_q1_brand_associations.ipynb   characteristic groups + distinctive words per brand
-  05_q2_profile_model.ipynb        asker profile → type / firmer-softer (LR vs RF vs baseline)
+  05_q2_profile_model.ipynb        asker profile → firmer / softer (logistic regression vs baseline)
   06_q3_astroturf.ipynb            suspicion score, Q1 robustness check
 Final_Project_Fall2026.ipynb   assembled at the end for submission
 ```
