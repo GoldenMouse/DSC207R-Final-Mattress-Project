@@ -24,7 +24,10 @@ DSE 207R final project. Mine r/Mattress, where post titles and bodies are the qu
   - [x] Section 3: match brands (57% of posts, 30% of comments name a brand; 34 brands = 80% of mentions)
   - [x] Section 4: asker profile (weight, sleep position, pain, sleeps hot, budget) and reply targets (type, firmer/softer)
   - [x] Section 5: save (`data/processed/mentions.parquet`, `asker_profile.parquet`)
-- [ ] `04_q1_brand_associations`: characteristic word groups (lift + heatmap) and distinctive words per brand
+- [x] `04_q1_brand_associations`: characteristic word groups (lift + heatmap) and distinctive words per brand
+  - [x] Sections 1–3: single-brand texts, one vote per person, 17 word groups (lift heatmap, 44 brands), chi2 distinctive words
+  - [x] Section 4: good-vs-bad sentiment per brand (own word lists, negation marking, diverging bars)
+  - [x] Section 5: findings
 - [ ] `05_q2_profile_model`
 - [ ] `06_q3_astroturf`
 - [ ] Assemble `Final_Project_Fall2026.ipynb`, push processed data to GitHub
@@ -39,7 +42,7 @@ DSE 207R final project. Mine r/Mattress, where post titles and bodies are the qu
 | Analysis window | **2020–2025** (6 full years). Applied in `02_clean_eda`. Note: 2020 = COVID buying shift. |
 | Deleted/removed content | **Record, never drop.** `author_status` (active / deleted = account deleted / hidden = name hidden because the item was deleted or removed), `text_status` (ok / deleted_by_author / removed_by_moderator / removed_by_reddit / removed_other), `text_is_placeholder`. Only ~4–8% of rows lack an author name, since the archive captures items soon after posting. |
 | Geolocation | Bonus only. At most a light keyword pass. |
-| ML methods | Q1: bag of words (CountVectorizer), no sentiment tool. Q2: LogisticRegression / RandomForest vs. a majority-class baseline. Q3: unsupervised suspicion score. No MLPClassifier. |
+| ML methods | Q1: bag of words (CountVectorizer); sentiment from our own good/bad word lists, not VADER. Q2: LogisticRegression / RandomForest vs. a majority-class baseline. Q3: unsupervised suspicion score. No MLPClassifier. |
 | Scope cuts (2026-11-30) | **No spec table** (firmness/type/price per model needs ~40 site visits; brands span many types and prices). **No stance labeling** (would need 500–800 hand labels). **No year-by-year trend in Q1** (brands launch and disappear during 2020–2025; per-year counts get thin; archive timing differs by year). |
 | Notebooks | One per stage. Each must run end-to-end with **Run All**, with no test-only cells. Shared code lives in `notebooks/mattress_utils.py`. |
 
@@ -75,7 +78,11 @@ Optional extras: complaint/regret topics (sagging, sleeping hot, off-gassing), w
 - **Account age:** most posts include `author_created_utc`, so only a smaller set of accounts needs Reddit API lookups.
 - **Validation:** self-disclosed brand reps serve as a partial answer key.
 - **Robustness:** recompute the Q1 associations without the high-suspicion accounts.
-- **Test case:** Santivya: small brand, 2024 burst, comments that read like ad copy.
+- **Test cases / leads** (from 03 review and 04):
+  - Santivya: small brand, 2024 burst, comments that read like ad copy ("you might want to check out Santivya").
+  - Puffy: odd distinctive phrases ("easily antagonizes", "strong robust", "designed body"), top pressure relief / support and lowest regret.
+  - Logan & Cove: one account posted ~60 near-identical negative reviews (a repeat complainer, not a promoter; brand rep replies too).
+  - Layla ("bots", "spam"), Endy ("referral code"), Douglas ("goodmorning.com", "leave review"), Boring ("founders", "marketing"), Saatva (referral / cashback links).
 - **Privacy:** report aggregates only, with hashed usernames, and never name individual accounts.
 
 ## Data
