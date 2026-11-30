@@ -19,6 +19,12 @@ DSE 207R final project. Mine r/Mattress, where post titles and bodies are the qu
   - [x] Section 4: EDA
   - [x] Section 5: save (`data/clean/posts.parquet`, `comments.parquet`)
 - [ ] `03_mentions_specs`: brand/model aliases, mention extraction, sleeper profile, spec table
+  - [x] Section 1: load clean tables
+  - [x] Section 2: discover brand names (name before "mattress" + name test), hand review in `ref/brand_review.csv` (462 rows, 177 brands)
+  - [x] Section 3: match brands (57% of posts, 30% of comments name a brand; 34 brands = 80% of mentions)
+  - [ ] Section 4: spec table
+  - [ ] Section 5: asker profile
+  - [ ] Section 6: save
 - [ ] `04_stance`: hand-label sample → bag-of-words classifier
 - [ ] `05_q1_rankings`
 - [ ] `06_q2_profile_model`
@@ -74,7 +80,7 @@ Optional extras: complaint/regret topics (sagging, sleeping hot, off-gassing), w
 | Posts (all fields) | Arctic Shift | Full history, unfiltered |
 | Comments (all fields) | Arctic Shift | Full history, unfiltered |
 | Account info (age, karma, other subreddits) | Reddit API | Only candidate accounts for Q3 |
-| Brand/model aliases | hand-built (`ref/`) | Grows as brands are discovered |
+| Brand/model aliases | built from our own data (`ref/brand_review.csv`): candidates found by two text patterns, then reviewed by hand. No outside brand lists (review and retailer sites forbid copying, or block automated access) | 177 brands |
 | Mattress specs (type, firmness, price, …) | hand-built (`ref/`) | Top ~40–80 models |
 | Hand-labeled mentions | hand-built | ~500–800 |
 

@@ -2,7 +2,7 @@ candidate,count,own_site,found_by,keep,brand,model
 Purple,1379,purple.com,before_mattress,y,Purple,
 Casper,900,casper.com,before_mattress,y,Casper,
 Nectar,771,nectarsleep.com,before_mattress,y,Nectar,
-Costco,621,costco.com,before_mattress,y,Kirkland,
+Costco,621,costco.com,before_mattress,n,,
 IKEA,615,ikea.com,before_mattress,y,IKEA,
 Tempurpedic,556,tempurpedic.com,before_mattress,y,Tempur-Pedic,
 Avocado,508,avocadogreenmattress.com,before_mattress,y,Avocado,
