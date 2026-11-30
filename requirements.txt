@@ -1,0 +1,20 @@
+# Python 3.12
+# Install with: pip install -r requirements.txt
+
+# Data
+pandas==3.1.1
+pyarrow==26.0.1
+numpy==2.5.5
+
+# Charts
+matplotlib==3.11.2
+
+# Machine learning
+scikit-learn==1.9.1
+
+# Download (01_collect)
+requests==2.34.2
+tqdm==4.70.1
+
+# Run the notebooks in Jupyter / VS Code
+ipykernel==7.4.0
