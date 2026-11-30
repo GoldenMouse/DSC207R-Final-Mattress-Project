@@ -29,7 +29,7 @@ DSE 207R final project. Mine r/Mattress, where post titles and bodies are the qu
   - [x] Section 4: good-vs-bad sentiment per brand (own word lists, negation marking, diverging bars)
   - [x] Section 5: findings
 - [x] `05_q2_profile_model`: logistic regression firmer/softer (macro-F1 0.52 vs 0.41 baseline) + weights chart
-- [ ] `06_q3_astroturf`
+- [x] `06_q3_astroturf`: suspicious = copy-paste OR promo (300 of 9,074 accounts; industry flair 25.9% vs 3.1%); chart of brand share + account counts
 - [ ] Assemble `Final_Project_Fall2026.ipynb`, push processed data to GitHub
 - [ ] Video (5–10 min)
 
@@ -52,7 +52,7 @@ DSE 207R final project. Mine r/Mattress, where post titles and bodies are the qu
 
 1. **Q1: Brand associations.** What characteristics does r/Mattress associate with each brand? Bag of words, 2020–2025 pooled. **Headline: the good-vs-bad sentiment chart** (04 Section 4). Supporting: word-group heatmap, distinctive words.
 2. **Q2: "People like me."** From what askers say about their weight, sleep position, pain, sleeping hot and budget, can we predict whether replies push them **firmer or softer**? **Deliverable: one logistic regression** (vs. an always-"firmer" baseline, macro-F1) **and one chart of what pushes advice softer or firmer.**
-3. **Q3: Astroturfing.** How much of each brand's discussion comes from promotional-looking accounts? **Deliverable: one suspicion score per account and one chart** of each brand's share of talk from suspicious accounts. Whether Q1 changes without them is one sentence, not a second analysis.
+3. **Q3: Astroturfing.** How much of each brand's discussion comes from promotional-looking accounts? **Deliverable: one rule (copy-paste OR promo content) and one chart** of each brand's share of talk from suspicious accounts, labeled with how many accounts. Whether Q1 changes without them is one sentence, not a second analysis.
 
 Optional extras: complaint/regret topics (sagging, sleeping hot, off-gassing), whether upvotes track sentiment, online-only vs. retail brands.
 
