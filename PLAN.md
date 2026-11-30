@@ -1,6 +1,6 @@
 # r/Mattress Recommendation Mining — Project Plan
 
-DSE 207R final project. Mine r/Mattress, where post titles and bodies are the questions and comments are the answers, to find which mattresses the community recommends or warns against. Break the results down by year, and by type, price and firmness using a hand-built spec table.
+DSE 207R final project. Mine r/Mattress, where post titles and bodies are the questions and comments are the answers, to find what the community associates with each mattress brand, what it steers askers toward, and how much of the conversation is promotional.
 
 > Living document: update the checklist and decisions as the project moves.
 > The course due date needs confirming: the template says "Winter 2025 / due 15 Mar 2026", but the filename says Fall 2026.
@@ -18,17 +18,15 @@ DSE 207R final project. Mine r/Mattress, where post titles and bodies are the qu
   - [x] Section 3: thread structure (is_top_level, parent_comment_id, is_submitter, hours_after_post)
   - [x] Section 4: EDA
   - [x] Section 5: save (`data/clean/posts.parquet`, `comments.parquet`)
-- [ ] `03_mentions_specs`: brand/model aliases, mention extraction, sleeper profile, spec table
+- [ ] `03_mentions_specs`: brand discovery and review, brand mentions, asker profile
   - [x] Section 1: load clean tables
   - [x] Section 2: discover brand names (name before "mattress" + name test), hand review in `ref/brand_review.csv` (462 rows, 177 brands)
   - [x] Section 3: match brands (57% of posts, 30% of comments name a brand; 34 brands = 80% of mentions)
-  - [ ] Section 4: spec table
-  - [ ] Section 5: asker profile
-  - [ ] Section 6: save
-- [ ] `04_stance`: hand-label sample → bag-of-words classifier
-- [ ] `05_q1_rankings`
-- [ ] `06_q2_profile_model`
-- [ ] `07_q3_astroturf`
+  - [ ] Section 4: asker profile (weight, sleep position, pain, sleeps hot, budget) and reply targets (type, firmer/softer)
+  - [ ] Section 5: save
+- [ ] `04_q1_brand_associations`: characteristic word groups (lift + heatmap) and distinctive words per brand
+- [ ] `05_q2_profile_model`
+- [ ] `06_q3_astroturf`
 - [ ] Assemble `Final_Project_Fall2026.ipynb`, push processed data to GitHub
 - [ ] Video (5–10 min)
 
@@ -41,23 +39,29 @@ DSE 207R final project. Mine r/Mattress, where post titles and bodies are the qu
 | Analysis window | **2020–2025** (6 full years). Applied in `02_clean_eda`. Note: 2020 = COVID buying shift. |
 | Deleted/removed content | **Record, never drop.** `author_status` (active / deleted = account deleted / hidden = name hidden because the item was deleted or removed), `text_status` (ok / deleted_by_author / removed_by_moderator / removed_by_reddit / removed_other), `text_is_placeholder`. Only ~4–8% of rows lack an author name, since the archive captures items soon after posting. |
 | Geolocation | Bonus only. At most a light keyword pass. |
-| ML methods | Bag-of-words (CountVectorizer/TF-IDF) plus LogisticRegression / RandomForest. No MLPClassifier: there isn't enough labeled data for it to help. |
+| ML methods | Q1: bag of words (CountVectorizer), no sentiment tool. Q2: LogisticRegression / RandomForest vs. a majority-class baseline. Q3: unsupervised suspicion score. No MLPClassifier. |
+| Scope cuts (2026-11-30) | **No spec table** (firmness/type/price per model needs ~40 site visits; brands span many types and prices). **No stance labeling** (would need 500–800 hand labels). **No year-by-year trend in Q1** (brands launch and disappear during 2020–2025; per-year counts get thin; archive timing differs by year). |
 | Notebooks | One per stage. Each must run end-to-end with **Run All**, with no test-only cells. Shared code lives in `notebooks/mattress_utils.py`. |
 
 ## Research questions
 
-1. **Q1: Most recommended vs. most warned against.** Rankings and trends by year, and by type, price and firmness.
-2. **Q2: "People like me."** From the asker's profile (sleep position, weight, pain, hot sleeper, budget), predict the type and firmness the community recommends. Supervised scikit-learn model.
-3. **Q3: Astroturfing.** How much of the recommendation signal comes from accounts that behave promotionally, and does the Q1 ranking change when they're removed? Unsupervised suspicion score.
+1. **Q1: Brand associations.** What characteristics does r/Mattress associate with each brand? Bag of words, 2020–2025 pooled.
+2. **Q2: "People like me."** From what askers say about their weight, sleep position, pain, sleeping hot and budget, predict which mattress type, and whether firmer or softer, the replies point them to. Supervised scikit-learn model.
+3. **Q3: Astroturfing.** How much of each brand's discussion comes from promotional-looking accounts, and do the Q1 associations change when those accounts are removed? Unsupervised suspicion score.
 
 Optional extras: complaint/regret topics (sagging, sleeping hot, off-gassing), whether upvotes track sentiment, online-only vs. retail brands.
 
 ### Q1 general approach
-1. **Find mentions:** brand/model names in posts and comments, matched against an alias list. A reply to "Is X good?" counts as being about X.
-2. **Label each mention:** recommend / warn / neutral. Hand-label a few hundred, then let a bag-of-words classifier label the rest. Asking about a brand is neutral, not an endorsement.
-3. **Count one vote per person per brand per thread.**
-4. **Rank:** by share of recommend votes and by share of warn votes, with a minimum number of votes to qualify. Also show raw volume.
-5. **Break down** by year, then by type, price and firmness via the spec table.
+1. **Mentions:** brand matching from `03` (one text naming one brand = one mention).
+2. **Texts that name exactly one brand**, so a comparison post's words aren't credited to the wrong brand.
+3. **Characteristic word groups** (our lists): firmness, sinking/hugging, pressure relief, support, sagging, sleeping hot/cool, pain, bounce, satisfaction words (love / returned / regret / warranty). For each brand: share of its texts using each group, and **lift** = brand share ÷ average share. Shown as a heatmap.
+4. **Distinctive words per brand** (found by the data): bag-of-words matrix, then the words most over-represented for each brand vs. the others (`chi2` or a lift ratio). Guards against only finding what our lists look for.
+5. Brands with enough single-brand texts only (minimum to be decided). Optional bonus: cluster brands by their profiles.
+
+### Q2 general approach
+- **Features** (asker's post, word patterns): weight (21.6% of posts), sleep position (21.8%), budget (22.2%), pain (12.6%), sleeps hot (5.1%). Only these profile features, not the whole post text, so replies echoing the post don't leak in.
+- **Targets** (other people's replies within 90 days): the type mentioned most (clear winner: ≥2 mentions and ≥2× the runner-up), and firmer vs. softer the same way.
+- **Size check:** 7,277 threads have a type target and ≥1 feature; 3,151 have a firmness target and ≥1 feature. Latex is 54% of type targets, so the baseline to beat is 54%.
 
 ### Q3 general approach
 - **Per-account signals:**
@@ -70,7 +74,8 @@ Optional extras: complaint/regret topics (sagging, sleeping hot, off-gassing), w
   - removal by mods or Reddit
 - **Account age:** most posts include `author_created_utc`, so only a smaller set of accounts needs Reddit API lookups.
 - **Validation:** self-disclosed brand reps serve as a partial answer key.
-- **Robustness:** re-rank Q1 without the high-suspicion accounts.
+- **Robustness:** recompute the Q1 associations without the high-suspicion accounts.
+- **Test case:** Santivya: small brand, 2024 burst, comments that read like ad copy.
 - **Privacy:** report aggregates only, with hashed usernames, and never name individual accounts.
 
 ## Data
@@ -81,8 +86,6 @@ Optional extras: complaint/regret topics (sagging, sleeping hot, off-gassing), w
 | Comments (all fields) | Arctic Shift | Full history, unfiltered |
 | Account info (age, karma, other subreddits) | Reddit API | Only candidate accounts for Q3 |
 | Brand/model aliases | built from our own data (`ref/brand_review.csv`): candidates found by two text patterns, then reviewed by hand. No outside brand lists (review and retailer sites forbid copying, or block automated access) | 177 brands |
-| Mattress specs (type, firmness, price, …) | hand-built (`ref/`) | Top ~40–80 models |
-| Hand-labeled mentions | hand-built | ~500–800 |
 
 Raw data stays local in `data/raw/`, and the clean full-text tables from 02 stay local in `data/clean/` (both git-ignored; the clean comments file is 172 MB, over GitHub's 100 MB limit). Only derived tables in `data/processed/` go to GitHub, with usernames hashed.
 
@@ -98,11 +101,10 @@ notebooks/
   mattress_utils.py         shared paths/helpers
   01_collect.ipynb          download → raw monthly .jsonl → parquet + checks
   02_clean_eda.ipynb        2020–2025 filter, statuses, threads, EDA
-  03_mentions_specs.ipynb   aliases, mentions, sleeper profile, spec join
-  04_stance.ipynb           hand labels → bag-of-words classifier (vs. VADER baseline)
-  05_q1_rankings.ipynb
-  06_q2_profile_model.ipynb
-  07_q3_astroturf.ipynb
+  03_mentions_specs.ipynb   brand discovery + review, brand mentions, asker profile
+  04_q1_brand_associations.ipynb   characteristic groups + distinctive words per brand
+  05_q2_profile_model.ipynb        asker profile → type / firmer-softer (LR vs RF vs baseline)
+  06_q3_astroturf.ipynb            suspicion score, Q1 robustness check
 Final_Project_Fall2026.ipynb   assembled at the end for submission
 ```
 
@@ -113,3 +115,6 @@ Final_Project_Fall2026.ipynb   assembled at the end for submission
 - **Scores were captured early.** Upvote scores and comment counts were recorded soon after posting, so they aren't final.
 - **The data reflects Reddit users,** who are mostly from the US and skew toward people with problems.
 - **Q3 has no ground truth.** False positives are expected: enthusiastic real owners can look like promoters.
+- **Q1 measures associations, not verdicts.** Word counts can't tell "it sagged" from "it never sagged". Associations are pooled over 2020–2025, so brands that launched or changed models in that period are described as one.
+- **Q2's target is what replies talk about,** not strictly what they recommend ("avoid memory foam" counts as foam).
+- **Brand matching:** model names without their brand in the same text are skipped (loses some real mentions like "the Sapira"); store names (Costco) are not brands; brand names that are also everyday words (Purple, Bear) are counted without a context check.
