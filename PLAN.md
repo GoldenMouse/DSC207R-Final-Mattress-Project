@@ -22,7 +22,7 @@ DSE 207R final project. Mine r/Mattress, where post titles and bodies are the qu
   - [x] Section 1: load clean tables
   - [x] Section 2: discover brand names (name before "mattress" + name test), hand review in `ref/brand_review.csv` (462 rows, 177 brands)
   - [x] Section 3: match brands (57% of posts, 30% of comments name a brand; 34 brands = 80% of mentions)
-  - [ ] Section 4: asker profile (weight, sleep position, pain, sleeps hot, budget) and reply targets (type, firmer/softer)
+  - [x] Section 4: asker profile (weight, sleep position, pain, sleeps hot, budget) and reply targets (type, firmer/softer)
   - [ ] Section 5: save
 - [ ] `04_q1_brand_associations`: characteristic word groups (lift + heatmap) and distinctive words per brand
 - [ ] `05_q2_profile_model`
