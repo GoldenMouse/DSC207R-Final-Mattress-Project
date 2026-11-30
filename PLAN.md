@@ -18,12 +18,12 @@ DSE 207R final project. Mine r/Mattress, where post titles and bodies are the qu
   - [x] Section 3: thread structure (is_top_level, parent_comment_id, is_submitter, hours_after_post)
   - [x] Section 4: EDA
   - [x] Section 5: save (`data/clean/posts.parquet`, `comments.parquet`)
-- [ ] `03_mentions_specs`: brand discovery and review, brand mentions, asker profile
+- [x] `03_mentions_specs`: brand discovery and review, brand mentions, asker profile
   - [x] Section 1: load clean tables
   - [x] Section 2: discover brand names (name before "mattress" + name test), hand review in `ref/brand_review.csv` (462 rows, 177 brands)
   - [x] Section 3: match brands (57% of posts, 30% of comments name a brand; 34 brands = 80% of mentions)
   - [x] Section 4: asker profile (weight, sleep position, pain, sleeps hot, budget) and reply targets (type, firmer/softer)
-  - [ ] Section 5: save
+  - [x] Section 5: save (`data/processed/mentions.parquet`, `asker_profile.parquet`)
 - [ ] `04_q1_brand_associations`: characteristic word groups (lift + heatmap) and distinctive words per brand
 - [ ] `05_q2_profile_model`
 - [ ] `06_q3_astroturf`
