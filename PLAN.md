@@ -25,7 +25,7 @@ DSE 207R final project. Mine r/Mattress, where post titles and bodies are the qu
   - [x] Section 4: asker profile (weight, sleep position, pain, sleeps hot, budget) and reply targets (type, firmer/softer)
   - [x] Section 5: save (`data/processed/mentions.parquet`, `asker_profile.parquet`)
 - [x] `04_q1_brand_sentiment`: good-vs-bad sentiment per brand (own word lists, negation marking, diverging bars), findings
-- [x] `05_q2_brand_characteristics`: single-brand texts, one vote per person, 17 word groups (lift heatmap, 44 brands), chi2 distinctive words, findings
+- [x] `05_q2_brand_characteristics`: four shopping characteristics per brand (firm, affordable, lasts, eco / natural; net + vs − words, vs average brand) as a heatmap, chi2 distinctive words as support, findings. Tried and dropped 2026-12-01: 17 hand-made word groups, KMeans brand groups, an MLP brand classifier
 - [x] Split the old `04_q1_brand_associations` into 04 (Q1) and 05 (Q2) (2026-11-30). The old Q2 firmer/softer model moved to `notebooks/archive/` (dropped: the target felt forced and the model barely beat the baseline)
 - [x] `06_q3_astroturf`: suspicious = copy-paste OR promo (300 of 9,074 accounts; industry flair 25.9% vs 3.1%); chart of brand share + account counts
 - [ ] Assemble `Final_Project_Fall2026.ipynb`, push processed data to GitHub
@@ -38,9 +38,9 @@ DSE 207R final project. Mine r/Mattress, where post titles and bodies are the qu
 | Data source | **Arctic Shift API.** The completeness checks in `01_collect` passed, so it is the only source. |
 | Collection | Download **everything, unfiltered**: full history (June 2010 →), every field, deleted and removed rows included. Filter locally later. |
 | Analysis window | **2020–2025** (6 full years). Applied in `02_clean_eda`. Note: 2020 = COVID buying shift. |
-| Deleted/removed content | **Record, never drop.** `author_status` (active / deleted = account deleted / hidden = name hidden because the item was deleted or removed), `text_status` (ok / deleted_by_author / removed_by_moderator / removed_by_reddit / removed_other), `text_is_placeholder`. Only ~4–8% of rows lack an author name, since the archive captures items soon after posting. |
+| Deleted/removed content | **Record, never drop.** `author_status` (active / deleted = account deleted / hidden = name hidden because the item was deleted or removed), `text_status` (ok / deleted_by_author / removed_by_moderator / removed_by_reddit / removed_other), `text_is_placeholder`. Only ~4–8% of rows lack an author name, since the archive captures items soon after posting. Q1–Q3 leave out texts by deleted/hidden accounts (2026-12-01): one vote per person needs a known author (about 1% of single-brand texts). |
 | Geolocation | Bonus only. At most a light keyword pass. |
-| ML methods | scikit-learn `CountVectorizer` (bag of words) in Q1 and Q2, plus `chi2` for distinctive words in Q2. Sentiment from our own good/bad word lists, not VADER. Q3: a simple rule. No classifier (the course grades using a library well, not method complexity). |
+| ML methods | scikit-learn `CountVectorizer` (bag of words) in Q1 and Q2. Q2: four short word lists (standard shopping criteria) + `chi2` for distinctive words. Sentiment from our own good/bad word lists: NLTK's VADER was tested on 12 mattress sentences: 5 right vs 7 for our lists, and 3 of VADER's errors were backwards ("back pain is gone" negative, "sagging" neutral; brand "Boring" scored as a feeling), shown in 04 Section 3. NLTK's `mark_negation` + `TweetTokenizer` for negation. Q3: a simple rule. No classifier (the course grades using a library well, not method complexity). |
 | Scope cuts (2026-11-30) | **No spec table** (firmness/type/price per model needs ~40 site visits; brands span many types and prices). **No stance labeling** (would need 500–800 hand labels). **No year-by-year trend in Q1** (brands launch and disappear during 2020–2025; per-year counts get thin; archive timing differs by year). |
 | Notebooks | One per stage. Each must run end-to-end with **Run All**, with no test-only cells. Shared code lives in `notebooks/mattress_utils.py`. |
 
@@ -48,8 +48,8 @@ DSE 207R final project. Mine r/Mattress, where post titles and bodies are the qu
 
 **One deliverable per question** (decided 2026-11-30): one method and one headline chart each. Extra analyses stay in the notebooks as supporting work only.
 
-1. **Q1: Brand sentiment.** Which brands does r/Mattress like or dislike? Our own positive/negative word lists with negation marking, one vote per person. **Deliverable: the good-vs-bad sentiment chart** (`04`).
-2. **Q2: Brand characteristics.** What characteristics does r/Mattress associate with each brand? **Deliverable: the word-group lift heatmap** (`05`), supported by chi2 distinctive words per brand.
+1. **Q1: Brand sentiment.** Which brands does r/Mattress like or dislike? Our own positive/negative word lists with negation marking (Pang et al. 2002 method, NLTK negation word list), one vote per person. **Deliverable: the good-vs-bad sentiment chart** (`04`).
+2. **Q2: Brand characteristics.** What characteristics does r/Mattress associate with each brand? **Deliverable: a heatmap of where each brand lands on four characteristics shoppers compare: firm (vs soft), affordable (vs expensive), lasts (vs sags), eco / natural (vs smell, fiberglass)** (`05`), with chi2 distinctive words as support. Cooling left out (advertised by almost every brand; barely separated brands); pain relief left out (too rare).
 3. **Q3: Astroturfing.** How much of each brand's discussion comes from promotional-looking accounts? **Deliverable: one rule (copy-paste OR promo content) and one chart** of each brand's share of talk from suspicious accounts, labeled with how many accounts. Whether Q1 changes without them is one sentence, not a second analysis.
 
 Optional extras: complaint/regret topics (sagging, sleeping hot, off-gassing), whether upvotes track sentiment, online-only vs. retail brands.
@@ -57,9 +57,9 @@ Optional extras: complaint/regret topics (sagging, sleeping hot, off-gassing), w
 ### Q2 general approach (was part of Q1)
 1. **Mentions:** brand matching from `03` (one text naming one brand = one mention).
 2. **Texts that name exactly one brand**, so a comparison post's words aren't credited to the wrong brand.
-3. **Characteristic word groups** (our lists): firmness, sinking/hugging, pressure relief, support, sagging, sleeping hot/cool, pain, bounce, satisfaction words (love / returned / regret / warranty). For each brand: share of its texts using each group, and **lift** = brand share ÷ average share. Shown as a heatmap.
-4. **Distinctive words per brand** (found by the data): bag-of-words matrix, then the words most over-represented for each brand vs. the others (`chi2` or a lift ratio). Guards against only finding what our lists look for.
-5. Brands with enough single-brand texts only (minimum to be decided). Optional bonus: cluster brands by their profiles.
+3. **Four characteristics**, each with a + and − word list; per person, did they use + / − words for the brand (NLTK negation; store/model names like "Mattress Firm", "Luxury Firm" ignored); score = % + − % −, minus the average brand; cells with < 30 people are gray.
+4. **`chi2`** distinctive words per brand as support (one document per person and brand, names removed).
+5. Dropped: a hand-made word-group version (17 groups, lift heatmap; picking words by hand was hard to defend) and KMeans brand groups (TruncatedSVD + KMeans gave 3 stable groups, showroom / online / custom latex, but the user found them unconvincing).
 
 ### Dropped Q2: firmer / softer from the asker's profile (archived)
 - **Features** (asker's post, word patterns): weight (21.6% of posts), sleep position (21.8%), budget (22.2%), pain (12.6%), sleeps hot (5.1%). Only these profile features, not the whole post text, so replies echoing the post don't leak in.
@@ -81,9 +81,9 @@ Optional extras: complaint/regret topics (sagging, sleeping hot, off-gassing), w
 - **Robustness:** recompute the Q1 associations without the high-suspicion accounts.
 - **Test cases / leads** (from 03 review, 04 and 05):
   - Santivya: small brand, 2024 burst, comments that read like ad copy ("you might want to check out Santivya").
-  - Puffy: odd distinctive phrases ("easily antagonizes", "strong robust", "designed body"), top pressure relief / support and lowest regret.
+  - Puffy: odd distinctive phrases ("easily antagonizes", "robust foundation", "sink provides"), top pressure relief / support and lowest regret.
   - Logan & Cove: one account posted ~60 near-identical negative reviews (a repeat complainer, not a promoter; brand rep replies too).
-  - Layla ("bots", "spam"), Endy ("referral code"), Douglas ("goodmorning.com", "leave review"), Boring ("founders", "marketing"), Saatva (referral / cashback links).
+  - Layla ("bots", "spam"), Endy ("referral code"), Douglas ("goodmorning.com"), Boring ("founders", "marketing"), Saatva (referral / cashback links).
 - **Privacy:** report aggregates only, with hashed usernames, and never name individual accounts.
 
 ## Data
@@ -111,7 +111,7 @@ notebooks/
   02_clean_eda.ipynb        2020–2025 filter, statuses, threads, EDA
   03_mentions_specs.ipynb   brand discovery + review, brand mentions, asker profile
   04_q1_brand_sentiment.ipynb        good-vs-bad sentiment per brand
-  05_q2_brand_characteristics.ipynb  characteristic groups (heatmap) + distinctive words per brand
+  05_q2_brand_characteristics.ipynb  four characteristics per brand (heatmap) + distinctive words (chi2)
   archive/05_q2_profile_model.ipynb  dropped Q2 (firmer / softer model), kept for reference
   06_q3_astroturf.ipynb            suspicion score, Q1 robustness check
 Final_Project_Fall2026.ipynb   assembled at the end for submission
@@ -125,5 +125,5 @@ Final_Project_Fall2026.ipynb   assembled at the end for submission
 - **The data reflects Reddit users,** who are mostly from the US and skew toward people with problems.
 - **Q3 has no ground truth.** False positives are expected: enthusiastic real owners can look like promoters.
 - **Q1 sentiment is word counting, not reading,** and counts "returned" as negative, which weighs on brands with trial periods.
-- **Q2 measures associations, not verdicts.** Word counts can't tell "it sagged" from "it never sagged". Associations are pooled over 2020–2025, so brands that launched or changed models in that period are described as one.
+- **Q2 shows reputation, not product facts.** The four characteristics and their words are our choice (standard shopping criteria); small brands have too few people for some cells. Associations are pooled over 2020–2025, so brands that launched or changed models in that period are described as one.
 - **Brand matching:** model names without their brand in the same text are skipped (loses some real mentions like "the Sapira"); store names (Costco) are not brands; brand names that are also everyday words (Purple, Bear) are counted without a context check.

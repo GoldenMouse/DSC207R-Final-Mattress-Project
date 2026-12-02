@@ -9,8 +9,9 @@ numpy==2.5.5
 # Charts
 matplotlib==3.11.2
 
-# Machine learning
+# Machine learning and text
 scikit-learn==1.9.1
+nltk==3.10.4
 
 # Download (01_collect)
 requests==2.34.2
