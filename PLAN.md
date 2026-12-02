@@ -25,11 +25,15 @@ DSE 207R final project. Mine r/Mattress, where post titles and bodies are the qu
   - [x] Section 4: asker profile (weight, sleep position, pain, sleeps hot, budget) and reply targets (type, firmer/softer)
   - [x] Section 5: save (`data/processed/mentions.parquet`, `asker_profile.parquet`)
 - [x] `04_q1_brand_sentiment`: good-vs-bad sentiment per brand (own word lists, negation marking, diverging bars), findings
-- [x] `05_q2_brand_characteristics`: four shopping characteristics per brand (firm, affordable, lasts, eco / natural; net + vs − words, vs average brand) as a heatmap, chi2 distinctive words as support, findings. Tried and dropped 2026-12-01: 17 hand-made word groups, KMeans brand groups, an MLP brand classifier
+- [x] `05_q2_brand_characteristics` (**archived 2026-12-02** to `notebooks/archive/`, kept whole in case it comes back; dropped to keep three distinct questions: Q1, Q3, Q4): four shopping characteristics per brand (firm, affordable, lasts, eco / natural; net + vs − words, vs average brand) as a heatmap, chi2 distinctive words as support, findings. Tried and dropped 2026-12-01: 17 hand-made word groups, KMeans brand groups, an MLP brand classifier
 - [x] Split the old `04_q1_brand_associations` into 04 (Q1) and 05 (Q2) (2026-11-30). The old Q2 firmer/softer model moved to `notebooks/archive/` (dropped: the target felt forced and the model barely beat the baseline)
 - [x] `06_q3_astroturf`: suspicious = copy-paste OR promo (300 of 9,074 accounts; industry flair 25.9% vs 3.1%); chart of brand share + account counts
-- [ ] Assemble `Final_Project_Fall2026.ipynb`, push processed data to GitHub
+- [x] `07_q4_mattress_thickness` (added 2026-12-02, candidate Q4; the user will prune to 3 questions later): thickness in inches parsed from raw texts 2016–2025 (8–20", "mattress" must be named), one vote per person per thickness per year, 100% stacked bars by band. Average 10.6" (2016) → 12.2" (2025); 14"+ 3% → 32%
+- [ ] Assemble `Final_Project_Fall2026.ipynb` (saved outputs + "Data and reproducibility" section)
+- [ ] Upload `data/raw/` and `data/clean/` (and `data/processed/`) to a restricted Google Drive folder shared with the instructors; put the link in the final notebook
 - [ ] Video (5–10 min)
+
+**Final notebook motivation (user, 2026-12-01):** open by defending the large data-curation effort (full Arctic Shift download, cleaning, hand-reviewed brand list) as driven by personal interest: our own long, frustrating mattress hunt, and being lifelong Reddit users who turned to r/Mattress for advice. User's details: a 5-year search, at least 6 mattresses bought and returned, knows mattresses better than many salespeople; lifelong Reddit user. That domain knowledge shaped the brand review, the four Q2 characteristics and the store/model-name exclusions.
 
 ## Decisions so far
 
@@ -49,8 +53,9 @@ DSE 207R final project. Mine r/Mattress, where post titles and bodies are the qu
 **One deliverable per question** (decided 2026-11-30): one method and one headline chart each. Extra analyses stay in the notebooks as supporting work only.
 
 1. **Q1: Brand sentiment.** Which brands does r/Mattress like or dislike? Our own positive/negative word lists with negation marking (Pang et al. 2002 method, NLTK negation word list), one vote per person. **Deliverable: the good-vs-bad sentiment chart** (`04`).
-2. **Q2: Brand characteristics.** What characteristics does r/Mattress associate with each brand? **Deliverable: a heatmap of where each brand lands on four characteristics shoppers compare: firm (vs soft), affordable (vs expensive), lasts (vs sags), eco / natural (vs smell, fiberglass)** (`05`), with chi2 distinctive words as support. Cooling left out (advertised by almost every brand; barely separated brands); pain relief left out (too rare).
+2. ~~**Q2: Brand characteristics.**~~ **Archived 2026-12-02** (`notebooks/archive/05_q2_brand_characteristics.ipynb`); final project uses Q1, Q3, Q4. What characteristics does r/Mattress associate with each brand? **Deliverable: a heatmap of where each brand lands on four characteristics shoppers compare: firm (vs soft), affordable (vs expensive), lasts (vs sags), eco / natural (vs smell, fiberglass)** (`05`), with chi2 distinctive words as support. Cooling left out (advertised by almost every brand; barely separated brands); pain relief left out (too rare).
 3. **Q3: Astroturfing.** How much of each brand's discussion comes from promotional-looking accounts? **Deliverable: one rule (copy-paste OR promo content) and one chart** of each brand's share of talk from suspicious accounts, labeled with how many accounts. Whether Q1 changes without them is one sentence, not a second analysis.
+4. **Q4: Mattress thickness over time.** Have mattresses gotten thicker? Thickness in inches parsed from raw texts, 2016–2025, one vote per person per thickness per year. **Deliverable: 100% stacked bars of thickness bands by year** (`07`).
 
 Optional extras: complaint/regret topics (sagging, sleeping hot, off-gassing), whether upvotes track sentiment, online-only vs. retail brands.
 
@@ -95,7 +100,7 @@ Optional extras: complaint/regret topics (sagging, sleeping hot, off-gassing), w
 | Account info (age, karma, other subreddits) | Reddit API | Only candidate accounts for Q3 |
 | Brand/model aliases | built from our own data (`ref/brand_review.csv`): candidates found by two text patterns, then reviewed by hand. No outside brand lists (review and retailer sites forbid copying, or block automated access) | 177 brands |
 
-Raw data stays local in `data/raw/`, and the clean full-text tables from 02 stay local in `data/clean/` (both git-ignored; the clean comments file is 172 MB, over GitHub's 100 MB limit). Only derived tables in `data/processed/` go to GitHub, with usernames hashed.
+**Hosting (decided 2026-12-01): all datasets go in Google Drive, none on GitHub.** `data/raw/`, `data/clean/` and `data/processed/` are shared from a restricted Drive folder with the named instructors only (they hold Reddit text and usernames, including text later deleted by its authors; the clean comments file is 172 MB, over GitHub's 100 MB limit). GitHub holds the code, `ref/` and the notebooks with saved outputs; `data/raw/` and `data/clean/` stay git-ignored (`data/processed/` is already committed: Reddit IDs, brands and profile flags only, no text or usernames). Instructions: quick path = download `data/clean/` and run from the EDA on; full path = download `data/raw/` (or rebuild with `01_collect`) and run `02` → `03` → final.
 
 **What the data looks like so far:**
 - The subreddit was nearly empty before October 2014, then grew steadily. It reached ~700 posts a month by 2023.
@@ -111,9 +116,10 @@ notebooks/
   02_clean_eda.ipynb        2020–2025 filter, statuses, threads, EDA
   03_mentions_specs.ipynb   brand discovery + review, brand mentions, asker profile
   04_q1_brand_sentiment.ipynb        good-vs-bad sentiment per brand
-  05_q2_brand_characteristics.ipynb  four characteristics per brand (heatmap) + distinctive words (chi2)
+  archive/05_q2_brand_characteristics.ipynb  archived Q2 (four characteristics heatmap + chi2), kept to pull back if needed
   archive/05_q2_profile_model.ipynb  dropped Q2 (firmer / softer model), kept for reference
   06_q3_astroturf.ipynb            suspicion score, Q1 robustness check
+  07_q4_mattress_thickness.ipynb   thickness mentions by year, 2016–2025 (reads data/raw)
 Final_Project_Fall2026.ipynb   assembled at the end for submission
 ```
 
