@@ -13,3 +13,6 @@ __pycache__/
 # Local environment and secrets (e.g. Reddit API credentials later)
 .env
 .venv/
+
+# Presentation recordings: large files, not part of the code
+videos/
