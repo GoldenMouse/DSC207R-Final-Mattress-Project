@@ -2,6 +2,8 @@
 data/raw/
 # Clean tables from 02: full Reddit text and real usernames, and comments are over GitHub's 100 MB limit
 data/clean/
+# Processed tables: all datasets live in the shared Google Drive folder
+data/processed/
 
 # Python / Jupyter clutter
 __pycache__/

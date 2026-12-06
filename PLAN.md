@@ -1,6 +1,6 @@
 # r/Mattress Recommendation Mining — Project Plan
 
-DSE 207R final project. Mine r/Mattress, where post titles and bodies are the questions and comments are the answers, to find what the community associates with each mattress brand, which brands it likes or dislikes, and how much of the conversation is promotional.
+DSC 207R final project. Mine r/Mattress, where post titles and bodies are the questions and comments are the answers, to find what the community associates with each mattress brand, which brands it likes or dislikes, and how much of the conversation is promotional.
 
 > Living document: update the checklist and decisions as the project moves.
 > The course due date needs confirming: the template says "Winter 2025 / due 15 Mar 2026", but the filename says Fall 2026.
@@ -30,7 +30,7 @@ DSE 207R final project. Mine r/Mattress, where post titles and bodies are the qu
 - [x] `06_q3_astroturf`: suspicious = copy-paste OR promo (300 of 9,074 accounts; industry flair 25.9% vs 3.1%); chart of brand share + account counts
 - [x] `05_q2_mattress_thickness` (added 2026-12-02 as `07_q4`, renamed to Q2 when the old Q2 was archived): thickness in inches parsed from raw texts 2016–2025 (8–20", "mattress" must be named), one vote per person per thickness per year, 100% stacked bars by band. Average 10.6" (2016) → 12.2" (2025); 14"+ 3% → 32%
 - [ ] Assemble `Final_Project_Fall2026.ipynb` (saved outputs + "Data and reproducibility" section)
-- [ ] Upload `data/raw/` and `data/clean/` (and `data/processed/`) to a restricted Google Drive folder shared with the instructors; put the link in the final notebook
+- [x] Data uploaded to the restricted Drive folder `DSC_207R_Final_Project_Dataset` (link in the final notebook, Step 1.3); repo at https://github.com/GoldenMouse/DSC207R-Final-Mattress-Project
 - [ ] Video (5–10 min)
 
 **Final notebook motivation (user, 2026-12-01):** open by defending the large data-curation effort (full Arctic Shift download, cleaning, hand-reviewed brand list) as driven by personal interest: our own long, frustrating mattress hunt, and being lifelong Reddit users who turned to r/Mattress for advice. User's details: a 5-year search, at least 6 mattresses bought and returned, knows mattresses better than many salespeople; lifelong Reddit user. That domain knowledge shaped the brand review, the four Q2 characteristics and the store/model-name exclusions.
